@@ -10,6 +10,8 @@ import {
 import KPICard from "@/components/KPICard";
 import RevenueMap from "@/components/RevenueMap";
 import Sidebar from "@/components/Sidebar";
+import ServiceCountCards from "@/components/ServiceCountCards";
+import ExpenseCard from "@/components/ExpenseCard";
 import { fetchDashboardData } from "@/lib/fetchDashboardData";
 import { fetchFilterOptions } from "@/lib/fetchFilterOptions";
 import { buildDateRange, filterSummaryLabel } from "@/lib/dateRange";
@@ -30,11 +32,16 @@ export default async function OverviewPage({
   const clientName = typeof params.client   === "string" ? params.client   : undefined;
   const shipType   = typeof params.shiptype === "string" ? params.shiptype : undefined;
 
-  const { kpis, revenueTrend, retailers, salesMethods, retailerTrend, branches } =
-    await fetchDashboardData({ fromDate, toDate, cityCode, mode, clientName, shipType });
+  const {
+    kpis, revenueTrend, retailers, salesMethods, retailerTrend, branches,
+    serviceBreakdown, totalExpense,
+  } = await fetchDashboardData({ fromDate, toDate, cityCode, mode, clientName, shipType });
 
   // Top-4 unique client names in insertion order (for RetailerTrendChart lines)
   const clients = Array.from(new Set(retailerTrend.map((d) => d.retailer))).slice(0, 4);
+
+  const totalRevenue = kpis.find((k) => k.title === "Revenue") ? 0 : 0; // used in ExpenseCard ratio
+  const cyRevenue    = serviceBreakdown.reduce((s, d) => s + d.revenue, 0) || totalExpense / 0.6;
 
   const summary = filterSummaryLabel({
     year:   params.year,
@@ -54,19 +61,32 @@ export default async function OverviewPage({
 
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-4">
             <div className="flex flex-col gap-4 lg:col-span-3">
-              {/* KPI cards */}
+
+              {/* ── Row 1: financial KPI cards ── */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {kpis.map((kpi) => (
                   <KPICard key={kpi.title} data={kpi} />
                 ))}
               </div>
 
-              {/* Revenue Trend */}
+              {/* ── Row 2: service-count cards + expense card ── */}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+                {/* 4 service count cards */}
+                <ServiceCountCards data={serviceBreakdown} />
+                {/* 1 expense breakdown card */}
+                <ExpenseCard
+                  totalExpense={totalExpense}
+                  totalRevenue={cyRevenue}
+                  serviceBreakdown={serviceBreakdown}
+                />
+              </div>
+
+              {/* ── Row 3: Revenue Trend ── */}
               <ChartCard title="Revenue Trend" subtitle="CY vs PY (₹ thousands)" className="h-[300px]">
                 <RevenueTrendChart data={revenueTrend} />
               </ChartCard>
 
-              {/* 3-column bottom row */}
+              {/* ── Row 4: three analysis charts ── */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <ChartCard title="Revenue by Client" subtitle="Top 10" className="h-[280px]">
                   <RetailerBarChart data={retailers} />
@@ -82,7 +102,7 @@ export default async function OverviewPage({
               </div>
             </div>
 
-            {/* Right sidebar — branch map */}
+            {/* ── Right sidebar: branch map ── */}
             <div className="flex lg:col-span-1">
               <ChartCard title="Revenue by Branch" className="h-full min-h-[600px] flex-1">
                 <div className="flex min-h-0 flex-1 flex-col">

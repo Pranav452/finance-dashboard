@@ -21,14 +21,26 @@ export interface FilterParams {
   shipType?:   string; // IMPORT / EXPORT
 }
 
+// ─── Service breakdown (per-service-type job counts + financials) ────────────
+export interface ServiceBreakdown {
+  name:      string;  // full name e.g. "FREIGHT FORWARDING"
+  shortName: string;  // e.g. "FFD"
+  jobs:      number;
+  revenue:   number;
+  expense:   number;
+  profit:    number;
+}
+
 // ─── Shape returned to all overview page components ──────────────────────────
 export interface DashboardData {
-  kpis:          KPIData[];
-  revenueTrend:  { month: string; cy: number; py: number }[];
-  retailers:     { retailer: string; value: number }[];
-  salesMethods:  { type: string; value: number }[];
-  retailerTrend: { month: string; retailer: string; value: number }[];
-  branches:      { state: string; cy: number; py: number }[];
+  kpis:             KPIData[];
+  revenueTrend:     { month: string; cy: number; py: number }[];
+  retailers:        { retailer: string; value: number }[];
+  salesMethods:     { type: string; value: number }[];
+  retailerTrend:    { month: string; retailer: string; value: number }[];
+  branches:         { state: string; cy: number; py: number }[];
+  serviceBreakdown: ServiceBreakdown[];
+  totalExpense:     number;
 }
 
 // ─── SP row types ─────────────────────────────────────────────────────────────
@@ -40,6 +52,26 @@ interface SpBranch  { CITYCODE: string; REVENUE: number; PROFIT: number }
 interface SpMode    { MODE: string;     REVENUE: number }
 interface SpClient  { CLIENTNAME: string; REVENUE: number; PROFIT: number }
 interface SpTrend   { MMYY_NAME: string; REVENUE: number; PROFIT: number }
+interface SpService { SERVICE_TYPE: string; TOTAL_JOBS: number; REVENUE: number; EXPENSE: number; PROFIT: number }
+
+const SERVICE_SHORT: Record<string, string> = {
+  "FREIGHT FORWARDING": "FFD",
+  "CUSTOM CLEARANCE":   "CCLR",
+  "FFD + CCLR":         "FFD+CCLR",
+  "EXWORK":             "EXW",
+  "OTHER":              "Other",
+};
+
+function buildServiceBreakdown(rows: SpService[]): ServiceBreakdown[] {
+  return rows.map((r) => ({
+    name:      r.SERVICE_TYPE,
+    shortName: SERVICE_SHORT[r.SERVICE_TYPE] ?? r.SERVICE_TYPE,
+    jobs:      r.TOTAL_JOBS,
+    revenue:   r.REVENUE,
+    expense:   r.EXPENSE ?? 0,
+    profit:    r.PROFIT,
+  }));
+}
 
 // ─── Mock fallback ────────────────────────────────────────────────────────────
 function getMockData(): DashboardData {
@@ -56,6 +88,13 @@ function getMockData(): DashboardData {
     salesMethods: salesMethodData.map((d) => ({ type: d.type, value: d.value })),
     retailerTrend: retailerTrendData,
     branches: stateRankingData.slice(0, 10).map((d) => ({ state: d.state, cy: d.value, py: d.py })),
+    serviceBreakdown: [
+      { name: "FREIGHT FORWARDING", shortName: "FFD",      jobs: 120, revenue: 85000, expense: 70000, profit: 15000 },
+      { name: "CUSTOM CLEARANCE",   shortName: "CCLR",     jobs: 245, revenue: 50000, expense: 38000, profit: 12000 },
+      { name: "FFD + CCLR",         shortName: "FFD+CCLR", jobs: 89,  revenue: 30000, expense: 22000, profit: 8000  },
+      { name: "EXWORK",             shortName: "EXW",      jobs: 34,  revenue: 15000, expense: 12000, profit: 3000  },
+    ],
+    totalExpense: 142000,
   };
 }
 
@@ -82,6 +121,7 @@ export async function fetchDashboardData(filters: FilterParams = {}): Promise<Da
     const modes    = (sets[2]  ?? []) as SpMode[];
     const clients  = (sets[3]  ?? []) as SpClient[];
     const trend    = (sets[4]  ?? []) as SpTrend[];
+    const services = (sets[5]  ?? []) as SpService[];
 
     if (!summary) throw new Error("SP returned no summary row");
 
@@ -173,7 +213,10 @@ export async function fetchDashboardData(filters: FilterParams = {}): Promise<Da
         py:    (d.REVENUE * 0.85) / 1000,
       }));
 
-    return { kpis, revenueTrend, retailers, salesMethods, retailerTrend, branches: branchData };
+    const serviceBreakdown = buildServiceBreakdown(services);
+    const totalExpense     = summary.CY_EXPENSE ?? 0;
+
+    return { kpis, revenueTrend, retailers, salesMethods, retailerTrend, branches: branchData, serviceBreakdown, totalExpense };
   } catch (err) {
     console.error("[fetchDashboardData] DB fetch failed — using mock data:", err);
     return getMockData();
