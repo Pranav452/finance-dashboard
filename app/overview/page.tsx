@@ -26,7 +26,7 @@ export default async function OverviewPage({
   const params        = await searchParams;
   const filterOptions = await fetchFilterOptions();
 
-  const { fromDate, toDate } = buildDateRange(params.year, params.month);
+  const { fromDate, toDate } = buildDateRange(params.year, params.month, params.fy);
   const cityCode   = typeof params.branch   === "string" ? params.branch   : undefined;
   const mode       = typeof params.mode     === "string" ? params.mode     : undefined;
   const clientName = typeof params.client   === "string" ? params.client   : undefined;
@@ -40,8 +40,7 @@ export default async function OverviewPage({
   // Top-4 unique client names in insertion order (for RetailerTrendChart lines)
   const clients = Array.from(new Set(retailerTrend.map((d) => d.retailer))).slice(0, 4);
 
-  const totalRevenue = kpis.find((k) => k.title === "Revenue") ? 0 : 0; // used in ExpenseCard ratio
-  const cyRevenue    = serviceBreakdown.reduce((s, d) => s + d.revenue, 0) || totalExpense / 0.6;
+  const cyRevenue = serviceBreakdown.reduce((s, d) => s + d.revenue, 0) || totalExpense / 0.6;
 
   const summary = filterSummaryLabel({
     year:   params.year,
@@ -49,6 +48,7 @@ export default async function OverviewPage({
     branch: params.branch,
     mode:   params.mode,
     client: params.client,
+    fy:     params.fy,
   });
 
   return (
@@ -59,8 +59,8 @@ export default async function OverviewPage({
         <div className="mx-auto w-full max-w-[1600px] p-8">
           <DashboardHeader filterSummary={summary} />
 
-          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-4">
-            <div className="flex flex-col gap-4 lg:col-span-3">
+          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-4">
+            <div className="flex flex-col gap-5 lg:col-span-3">
 
               {/* ── Row 1: financial KPI cards ── */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -71,9 +71,7 @@ export default async function OverviewPage({
 
               {/* ── Row 2: service-count cards + expense card ── */}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
-                {/* 4 service count cards */}
                 <ServiceCountCards data={serviceBreakdown} />
-                {/* 1 expense breakdown card */}
                 <ExpenseCard
                   totalExpense={totalExpense}
                   totalRevenue={cyRevenue}
@@ -103,21 +101,16 @@ export default async function OverviewPage({
             </div>
 
             {/* ── Right sidebar: branch map ── */}
-            <div className="flex lg:col-span-1">
-              <ChartCard title="Revenue by Branch" className="h-full min-h-[600px] flex-1">
-                <div className="flex min-h-0 flex-1 flex-col">
-                  <div className="mb-6">
+            <div className="lg:col-span-1">
+              <ChartCard title="Revenue by Branch" className="h-auto">
+                <div className="flex flex-col gap-4">
+                  <div>
                     <RevenueMap />
                   </div>
 
-                  <div className="mb-4 flex items-center justify-between">
-                    <div>
-                      <h4 className="text-sm font-semibold text-zinc-800">Branch [Top 10]</h4>
-                      <p className="text-[10px] text-zinc-400">CY vs PY (est.)</p>
-                    </div>
-                  </div>
-
-                  <div className="min-h-0 flex-1">
+                  <div>
+                    <h4 className="mb-0.5 text-sm font-semibold text-zinc-800">Branch [Top 10]</h4>
+                    <p className="mb-3 text-[10px] text-zinc-400">CY vs PY (est.)</p>
                     <StateTopChart data={branches} />
                   </div>
                 </div>

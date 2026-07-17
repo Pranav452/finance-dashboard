@@ -1,23 +1,61 @@
+"use client";
+
+import { useState, useMemo } from "react";
 import type { ShipmentJob } from "@/lib/fetchTransactionData";
 import { fmtINR } from "@/lib/format";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const PAGE_SIZE = 50;
 
 export default function TransactionTable({ data }: { data: ShipmentJob[] }) {
-  const maxReco = Math.max(...data.map((d) => d.totReco), 1);
-  const maxDiff = Math.max(...data.map((d) => Math.abs(d.totDiff)), 1);
+  const [page, setPage] = useState(0);
 
-  const totalReco   = data.reduce((s, d) => s + d.totReco, 0);
-  const totalPaid   = data.reduce((s, d) => s + d.totPaid, 0);
-  const totalDiff   = data.reduce((s, d) => s + d.totDiff, 0);
-  const avgProfitPct = totalReco === 0 ? 0 : (totalDiff / totalReco) * 100;
+  const totalPages = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
+  const pageData   = useMemo(
+    () => data.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+    [data, page],
+  );
+
+  const maxReco = useMemo(() => Math.max(...data.map((d) => d.totReco), 1), [data]);
+  const maxDiff = useMemo(() => Math.max(...data.map((d) => Math.abs(d.totDiff)), 1), [data]);
+
+  const totalReco      = useMemo(() => data.reduce((s, d) => s + d.totReco,  0), [data]);
+  const totalPaid      = useMemo(() => data.reduce((s, d) => s + d.totPaid,  0), [data]);
+  const totalDiff      = useMemo(() => data.reduce((s, d) => s + d.totDiff,  0), [data]);
+  const avgProfitPct   = totalReco === 0 ? 0 : (totalDiff / totalReco) * 100;
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-zinc-100 bg-white shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-zinc-100 p-5">
-        <h3 className="text-lg font-bold text-zinc-800">Shipment Transaction Report</h3>
-        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-500">
-          {data.length.toLocaleString("en-IN")} records
-        </span>
+      <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+        <h3 className="text-base font-bold text-zinc-800">Shipment Transaction Report</h3>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs text-zinc-500">
+            {data.length.toLocaleString("en-IN")} records
+          </span>
+          {/* Pagination controls */}
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page === 0}
+                className="flex size-7 items-center justify-center rounded border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span className="min-w-[80px] text-center text-xs text-zinc-500">
+                {page + 1} / {totalPages}
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page === totalPages - 1}
+                className="flex size-7 items-center justify-center rounded border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Table */}
@@ -49,9 +87,9 @@ export default function TransactionTable({ data }: { data: ShipmentJob[] }) {
           </thead>
 
           <tbody className="text-zinc-600">
-            {data.map((row, idx) => (
+            {pageData.map((row, idx) => (
               <tr
-                key={`${row.jobNo}-${idx}`}
+                key={`${row.jobNo}-${page * PAGE_SIZE + idx}`}
                 className="border-b border-zinc-100 transition-colors hover:bg-zinc-50"
               >
                 <td className="px-3 py-2 font-mono text-zinc-500">{row.jobNo || "—"}</td>
@@ -69,12 +107,10 @@ export default function TransactionTable({ data }: { data: ShipmentJob[] }) {
                 <td className="px-3 py-2">{row.pod || "—"}</td>
                 <td className="max-w-[100px] truncate px-3 py-2 text-zinc-500">{row.agentName || "—"}</td>
 
-                {/* Expense */}
                 <td className="px-3 py-2 text-right tabular-nums text-zinc-500">
                   {fmtINR(row.totPaid)}
                 </td>
 
-                {/* Revenue bar */}
                 <td className="px-3 py-2">
                   <div className="relative flex h-full w-full items-center justify-end">
                     <div
@@ -85,7 +121,6 @@ export default function TransactionTable({ data }: { data: ShipmentJob[] }) {
                   </div>
                 </td>
 
-                {/* Profit bar */}
                 <td className="px-3 py-2">
                   <div className="relative flex h-full w-full items-center justify-end">
                     <div
@@ -98,7 +133,6 @@ export default function TransactionTable({ data }: { data: ShipmentJob[] }) {
                   </div>
                 </td>
 
-                {/* Margin % */}
                 <td className={`px-3 py-2 text-right font-semibold tabular-nums ${row.profitPct >= 0 ? "text-green-600" : "text-red-600"}`}>
                   {row.profitPct.toFixed(1)}%
                 </td>
@@ -127,6 +161,48 @@ export default function TransactionTable({ data }: { data: ShipmentJob[] }) {
           </tfoot>
         </table>
       </div>
+
+      {/* Pagination footer */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between border-t border-zinc-100 px-5 py-3">
+          <span className="text-xs text-zinc-400">
+            Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, data.length)} of {data.length.toLocaleString("en-IN")}
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => setPage(0)}
+              disabled={page === 0}
+              className="rounded px-2 py-1 text-xs text-zinc-500 transition-colors hover:bg-zinc-100 disabled:opacity-40"
+            >
+              First
+            </button>
+            <button
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              disabled={page === 0}
+              className="flex size-7 items-center justify-center rounded border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 disabled:opacity-40"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="min-w-[90px] text-center text-xs text-zinc-600">
+              Page {page + 1} of {totalPages}
+            </span>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              disabled={page === totalPages - 1}
+              className="flex size-7 items-center justify-center rounded border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 disabled:opacity-40"
+            >
+              <ChevronRight size={14} />
+            </button>
+            <button
+              onClick={() => setPage(totalPages - 1)}
+              disabled={page === totalPages - 1}
+              className="rounded px-2 py-1 text-xs text-zinc-500 transition-colors hover:bg-zinc-100 disabled:opacity-40"
+            >
+              Last
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

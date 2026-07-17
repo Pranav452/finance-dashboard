@@ -13,7 +13,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { FilterOptions } from "@/lib/fetchFilterOptions";
-import { MONTH_SHORT } from "@/lib/dateRange";
+import { MONTH_SHORT, getCurrentFYEnd } from "@/lib/dateRange";
 
 interface SidebarProps {
   filterOptions?: FilterOptions;
@@ -42,11 +42,15 @@ export default function Sidebar({ filterOptions }: SidebarProps) {
   const hasFilters = [...searchParams.entries()].length > 0;
 
   // ── dynamic options ────────────────────────────────────────────────────────
-  const years     = filterOptions?.years     ?? ["2026","2025","2024","2023","2022","2021","2020"];
+  const fyOptions = filterOptions?.fyOptions ?? [];
   const branches  = filterOptions?.branches  ?? [];
   const modes     = filterOptions?.modes     ?? ["AIR","SEA"];
   const clients   = filterOptions?.clients   ?? [];
   const shipTypes = filterOptions?.shipTypes ?? [];
+
+  const fyEnd   = getCurrentFYEnd();
+  const fyStart = fyEnd - 1;
+  const currentFYLabel = `FY ${fyStart}-${String(fyEnd).slice(2)}`;
 
   const monthOptions = MONTH_SHORT.map((label, i) => ({
     value: String(i + 1).padStart(2, "0"),
@@ -82,13 +86,13 @@ export default function Sidebar({ filterOptions }: SidebarProps) {
             <LayoutDashboard size={18} />
             <span className="text-sm font-medium">Overview</span>
           </Link>
-          <Link
-            href="#"
-            className="flex items-center gap-3 rounded-md px-3 py-2 transition-colors hover:bg-zinc-800 hover:text-white"
-          >
+          <span className="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-zinc-600">
             <Globe size={18} />
             <span className="text-sm font-medium">Region</span>
-          </Link>
+            <span className="ml-auto rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-zinc-500 ring-1 ring-zinc-700">
+              Soon
+            </span>
+          </span>
           <Link
             href="/customer-product"
             className={`flex items-center gap-3 rounded-md px-3 py-2 transition-colors hover:bg-zinc-800 hover:text-white ${isCustomerProduct ? "bg-zinc-700/50 text-white" : ""}`}
@@ -126,11 +130,11 @@ export default function Sidebar({ filterOptions }: SidebarProps) {
 
           <div className="space-y-4 px-2">
             <FilterSelect
-              label="Year"
-              value={get("year")}
-              onChange={(v) => set("year", v)}
-              options={years.map((y) => ({ value: y, label: y }))}
-              placeholder="All Years"
+              label="Financial Year"
+              value={get("fy")}
+              onChange={(v) => set("fy", v)}
+              options={fyOptions}
+              placeholder={currentFYLabel}
             />
             <FilterSelect
               label="Month"

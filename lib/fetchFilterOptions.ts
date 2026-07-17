@@ -1,15 +1,20 @@
 import { getPool } from "@/lib/db";
+import { buildFYOptions } from "@/lib/dateRange";
 
 export interface FilterOptions {
   years:     string[];
+  fyOptions: { value: string; label: string }[];
   branches:  string[];
   modes:     string[];
   clients:   string[];
   shipTypes: string[];
 }
 
+const FALLBACK_YEARS = ["2026", "2025", "2024", "2023", "2022", "2021", "2020"];
+
 const FALLBACK: FilterOptions = {
-  years:     ["2026", "2025", "2024", "2023", "2022", "2021", "2020"],
+  years:     FALLBACK_YEARS,
+  fyOptions: buildFYOptions(FALLBACK_YEARS),
   branches:  [],
   modes:     ["AIR", "SEA"],
   clients:   [],
@@ -27,8 +32,11 @@ export async function fetchFilterOptions(): Promise<FilterOptions> {
     const pluck = (set: Record<string, unknown>[], key: string): string[] =>
       (set ?? []).map((r) => String(r[key])).filter(Boolean);
 
+    const years = pluck(sets[0], "YEAR_VAL");
+
     return {
-      years:     pluck(sets[0], "YEAR_VAL"),
+      years,
+      fyOptions: buildFYOptions(years.length ? years : FALLBACK_YEARS),
       branches:  pluck(sets[1], "CITYCODE"),
       modes:     pluck(sets[2], "MODE"),
       clients:   pluck(sets[3], "CLIENTNAME"),

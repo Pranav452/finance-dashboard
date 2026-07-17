@@ -18,13 +18,13 @@ export default async function CustomerProductPage({
   const params        = await searchParams;
   const filterOptions = await fetchFilterOptions();
 
-  const { fromDate, toDate } = buildDateRange(params.year, params.month);
+  const { fromDate, toDate } = buildDateRange(params.year, params.month, params.fy);
   const cityCode   = typeof params.branch   === "string" ? params.branch   : undefined;
   const mode       = typeof params.mode     === "string" ? params.mode     : undefined;
   const clientName = typeof params.client   === "string" ? params.client   : undefined;
   const shipType   = typeof params.shiptype === "string" ? params.shiptype : undefined;
 
-  const { kpis, clientRows, serviceRows, maxClientRev, maxServiceRev } =
+  const { kpis, clientRows, serviceRows, maxClientRev, maxServiceRev, serviceTrendData } =
     await fetchCustomerData({ fromDate, toDate, cityCode, mode, clientName, shipType });
 
   const summary = filterSummaryLabel({
@@ -33,12 +33,10 @@ export default async function CustomerProductPage({
     branch: params.branch,
     mode:   params.mode,
     client: params.client,
+    fy:     params.fy,
   });
 
-  // ProductTrendGrid needs ServiceTrendRow[] — pass empty if no data
-  // (recordset 13 from SP is fetched inside fetchCustomerData; expose via a
-  //  separate prop if you need it — for now use empty array as placeholder)
-  const serviceTrendData: import("@/components/ProductTrendGrid").ServiceTrendRow[] = [];
+  // serviceTrendData comes from sets[13] of USP_DASHBOARD_MANAGEMENT_ENHANCED
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-zinc-950 p-2">

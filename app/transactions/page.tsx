@@ -14,7 +14,7 @@ export default async function TransactionsPage({
   const params        = await searchParams;
   const filterOptions = await fetchFilterOptions();
 
-  const { fromDate, toDate } = buildDateRange(params.year, params.month);
+  const { fromDate, toDate } = buildDateRange(params.year, params.month, params.fy);
   const cityCode   = typeof params.branch   === "string" ? params.branch   : undefined;
   const mode       = typeof params.mode     === "string" ? params.mode     : undefined;
   const clientName = typeof params.client   === "string" ? params.client   : undefined;
@@ -28,6 +28,7 @@ export default async function TransactionsPage({
     branch: params.branch,
     mode:   params.mode,
     client: params.client,
+    fy:     params.fy,
   });
 
   return (

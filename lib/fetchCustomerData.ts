@@ -19,6 +19,16 @@ interface SpServiceType {
   SERVICE_TYPE: string; REVENUE: number; PROFIT: number; TOTAL_JOBS: number;
 }
 
+// Service trend monthly (recordset 13) — same shape as ProductTrendGrid expects
+export interface ServiceTrendRow {
+  MMYY_NAME:  string;
+  CCLR_REV:   number;
+  FFD_REV:    number;
+  EXW_REV:    number;
+  FFDCLR_REV: number;
+  OTHER_REV:  number;
+}
+
 export interface CustomerTableRow {
   name:    string;
   revenue: number; // CY
@@ -28,20 +38,22 @@ export interface CustomerTableRow {
 }
 
 export interface CustomerData {
-  kpis:            KPIData[];
-  clientRows:      CustomerTableRow[];
-  serviceRows:     CustomerTableRow[];
-  maxClientRev:    number;
-  maxServiceRev:   number;
+  kpis:             KPIData[];
+  clientRows:       CustomerTableRow[];
+  serviceRows:      CustomerTableRow[];
+  maxClientRev:     number;
+  maxServiceRev:    number;
+  serviceTrendData: ServiceTrendRow[];
 }
 
 function getMockData(): CustomerData {
   return {
-    kpis:          customerKpis,
-    clientRows:    stateBreakdownData.map((r) => ({ name: r.state, revenue: r.revenue, py: r.py, yoy: r.yoy, yoyPct: r.yoyPct })),
-    serviceRows:   productBreakdownData.map((r) => ({ name: r.product, revenue: r.revenue, py: r.py, yoy: r.yoy, yoyPct: r.yoyPct })),
-    maxClientRev:  Math.max(...stateBreakdownData.map((r) => r.revenue)),
-    maxServiceRev: Math.max(...productBreakdownData.map((r) => r.revenue)),
+    kpis:             customerKpis,
+    clientRows:       stateBreakdownData.map((r) => ({ name: r.state, revenue: r.revenue, py: r.py, yoy: r.yoy, yoyPct: r.yoyPct })),
+    serviceRows:      productBreakdownData.map((r) => ({ name: r.product, revenue: r.revenue, py: r.py, yoy: r.yoy, yoyPct: r.yoyPct })),
+    maxClientRev:     Math.max(...stateBreakdownData.map((r) => r.revenue)),
+    maxServiceRev:    Math.max(...productBreakdownData.map((r) => r.revenue)),
+    serviceTrendData: [],
   };
 }
 
@@ -62,9 +74,10 @@ export async function fetchCustomerData(filters: FilterParams = {}): Promise<Cus
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sets = result.recordsets as any[];
 
-    const summary     = sets[0]?.[0]  as SpSummary      | undefined;
-    const serviceRows = (sets[5] ?? []) as SpServiceType[]; // recordset 6 = service type
-    const clientYoy   = (sets[14] ?? []) as SpClientYoy[];  // recordset 15 = client YOY
+    const summary      = sets[0]?.[0]   as SpSummary      | undefined;
+    const serviceRows  = (sets[5]  ?? []) as SpServiceType[]; // recordset 6 = service type
+    const svcTrend     = (sets[13] ?? []) as ServiceTrendRow[]; // recordset 14 = service monthly trend
+    const clientYoy    = (sets[14] ?? []) as SpClientYoy[];  // recordset 15 = client YOY
 
     if (!summary) throw new Error("No summary row");
 
@@ -100,7 +113,7 @@ export async function fetchCustomerData(filters: FilterParams = {}): Promise<Cus
     const maxClientRev  = clients.length  ? Math.max(...clients.map((r)  => r.revenue)) : 1;
     const maxServiceRev = services.length ? Math.max(...services.map((r) => r.revenue)) : 1;
 
-    return { kpis, clientRows: clients, serviceRows: services, maxClientRev, maxServiceRev };
+    return { kpis, clientRows: clients, serviceRows: services, maxClientRev, maxServiceRev, serviceTrendData: svcTrend };
   } catch (err) {
     console.error("[fetchCustomerData] DB fetch failed — using mock data:", err);
     return getMockData();

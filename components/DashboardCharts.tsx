@@ -175,11 +175,18 @@ const stateTopConfig = {
 
 export function StateTopChart({
   data,
+  className,
 }: {
   data: { state: string; cy: number; py: number }[];
+  className?: string;
 }) {
+  const dynamicH = Math.max(200, data.length * 28);
   return (
-    <ChartContainer config={stateTopConfig} className="h-[250px] w-full !aspect-auto">
+    <ChartContainer
+      config={stateTopConfig}
+      className={className ?? "w-full !aspect-auto"}
+      style={{ height: className ? undefined : `${dynamicH}px` }}
+    >
       <BarChart
         accessibilityLayer
         data={data}

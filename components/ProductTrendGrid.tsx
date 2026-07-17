@@ -9,16 +9,10 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import type { ServiceTrendRow } from "@/lib/fetchCustomerData";
 
-// ─── Row shape from SP recordset 14 (SERVICE TYPE MONTHLY TREND) ─────────────
-export interface ServiceTrendRow {
-  MMYY_NAME:  string;
-  CCLR_REV:   number;
-  FFD_REV:    number;
-  EXW_REV:    number;
-  FFDCLR_REV: number;
-  OTHER_REV:  number;
-}
+// Re-export so the page can import the type from here too
+export type { ServiceTrendRow };
 
 const serviceChartConfig = {
   CCLR_REV:   { label: "Customs Clearance",  color: "#22c55e" },
@@ -29,7 +23,14 @@ const serviceChartConfig = {
 } satisfies ChartConfig;
 
 export default function ProductTrendGrid({ data }: { data: ServiceTrendRow[] }) {
-  // Normalise to ₹ thousands for readability on axis
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex h-[210px] w-full items-center justify-center">
+        <p className="text-xs text-zinc-400">No service trend data available</p>
+      </div>
+    );
+  }
+
   const chartData = data.map((d) => ({
     month:      d.MMYY_NAME,
     CCLR_REV:   d.CCLR_REV   / 1000,

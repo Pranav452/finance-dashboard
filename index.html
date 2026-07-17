@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Invoice Preview</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+code
+Code
+/* Core Base */
+    body {
+        background-color: #f9fafb; 
+        padding: 24px 12px;
+        margin: 0;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+    
+    .modern-invoice-ui {
+        background-color: #fff;
+        color: #111827;
+        line-height: 1.5;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border-radius: 8px;
+    }
+
+    /* Utility classes */
+    .text-right { text-align: right !important; }
+    .text-left { text-align: left !important; }
+
+    /* Print Button */
+    .print-btn-pill {
+        background-color: #111827;
+        color: #fff;
+        border: none;
+        padding: 7px 16px;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 99px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-bottom: 12px;
+        float: right;
+    }
+    .print-btn-pill:hover { background-color: #374151; }
+    .clearfix { clear: both; }
+
+    /* UI Panel Colors & Shapes */
+    .ui-panel {
+        background-color: #F4F5F8;
+        border-radius: 16px;
+    }
+    .lbl-gray {
+        font-size: 14px;
+        color: #6B7280;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .val-dark {
+        font-size: 13px;
+        color: #111827;
+        font-weight: 600;
+    }
+
+    /* 1. Top Banner */
+    .top-pill {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        margin-bottom: 8px;
+        margin-top: 8px;
+    }       
+    .top-pill-text { font-size: 13px; font-weight: 800; color: #111827; }
+    .top-pill-text .lbl-gray {
+        font-size: 13px;
+        font-weight: 800;
+        color: #111827;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    /* 2. Compact Two-Box Meta */
+    .info-grid {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .info-card {
+        flex: 1;
+        padding: 12px 14px;
+    }
+    .info-title {
+        font-size: 10px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+    }
+    .bill-to-lines .val-dark {
+        display: block;
+        font-size: 11px;
+        line-height: 1.35;
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
+    .bill-to-lines .val-dark:first-child {
+        font-weight: 800;
+    }
+    .bill-to-lines .lbl-gray {
+        font-size: 9px;
+        letter-spacing: 0.3px;
+    }
+    .shipment-details {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px 12px;
+    }
+    .shipment-pair {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    .shipment-pair .lbl-gray {
+        font-size: 11px;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #111827;
+        font-weight: 700;
+        line-height: 1.25;
+        min-width: 74px;
+        margin: 0;
+    }
+    .shipment-pair .lbl-gray::after {
+        content: ":";
+        margin-left: 3px;
+    }
+    .shipment-pair .val-dark {
+        font-size: 11px;
+        line-height: 1.25;
+        font-weight: 700;
+        text-align: left;
+        flex: 1;
+        margin: 0;
+    }
+    @media (max-width: 840px) {
+        .shipment-details {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* 3. Highlight Banner */
+    .highlight-pill {
+        background-color: #FDF1F3; 
+        border-radius: 16px;
+        padding: 12px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #111827;
+        margin-bottom: 12px;
+    }
+    .highlight-accent {
+        color: #D83B5E;
+        font-weight: 800;
+        font-size: 14px;
+    }
+
+    /* 4. Main Items Table */
+    .table-card {
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+    .ui-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .ui-table th {
+        text-align: right;
+        padding-bottom: 10px;
+        font-size: 11px;
+        color: #6B7280;
+        font-weight: 600;
+        border-bottom: 1px solid #E5E7EB;
+    }
+    .ui-table th:first-child { text-align: left; }
+    .ui-table td {
+        padding: 6px 0;
+        vertical-align: top;
+        font-size: 12px;
+        color: #111827;
+        border-bottom: 1px dashed #E5E7EB;
+    }
+    .ui-table th:nth-child(n+2),
+    .ui-table td:nth-child(n+2) {
+        border-left: 1px solid #E5E7EB;
+        padding-left: 16px;
+        padding-right: 16px;
+        text-align: right;
+    }
+    .ui-table td:nth-child(n+2).text-right {
+        text-align: right !important;
+    }
+    .ui-table tr:last-child td { border-bottom: none; }
+
+    /* Item Description styling */
+    .desc-primary { font-weight: 700; font-size: 12px; line-height: 1.2; margin-bottom: 1px; }
+    .desc-sub { color: #6B7280; font-size: 10px; line-height: 1.25; margin-bottom: 0; }
+    .order-block { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #E5E7EB; }
+
+    /* 5. Totals Area */
+    .totals-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-top: 10px;
+        border-top: 1px solid #E5E7EB;
+        padding-top: 12px;
+    }
+    .totals-note {
+        font-size: 11px;
+        color: #111827;
+        line-height: 1.45;
+        font-weight: 600;
+        max-width: 340px;
+    }
+    .totals-note .lbl-gray {
+        margin-right: 6px;
+    }
+    .totals-box {
+        width: 280px;
+        border-left: 1px solid #E5E7EB;
+        padding-left: 12px;
+    }
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .total-row span:last-child {
+        border-left: 1px solid #E5E7EB;
+        padding-left: 10px;
+        min-width: 88px;
+        text-align: right;
+    }
+    .total-row.tax-split { font-size: 10px; color: #6B7280; font-weight: 500; }
+    .total-row.grand {
+        font-size: 13px;
+        font-weight: 800;
+        border-top: 1px solid #E5E7EB;
+        padding-top: 8px;
+        margin-top: 4px;
+    }
+
+    /* 6. Footer Area */
+    .footer-card {
+        padding: 12px 16px;
+        font-size: 9px;
+        color: #111827;
+        line-height: 1.5;
+        background-color: #FFFBCC;
+    }
+
+    /* Print Settings */
+    @media print {
+        @page { margin: 8mm; }
+        body { background-color: #fff; padding: 0; }
+        .modern-invoice-ui {
+            box-shadow: none;
+            max-width: 100%;
+            padding: 0;
+            zoom: 0.82;
+            width: calc(100% / 0.82);
+        }
+        @supports not (zoom: 1) {
+            .modern-invoice-ui {
+                transform: scale(0.82);
+                transform-origin: top left;
+                width: calc(100% / 0.82);
+            }
+        }
+        .d-print-none { display: none !important; }
+        .ui-panel { background-color: #F4F5F8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .footer-card { background-color: #FFFBCC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .highlight-pill { background-color: #FDF1F3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .highlight-accent { color: #D83B5E !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+        thead.print-header { display: table-header-group; }
+        tfoot.print-footer { display: table-footer-group; }
+        thead.print-header td { padding-bottom: 4px !important; }
+        tfoot.print-footer td { padding-top: 4px !important; }
+        thead.print-header img { margin-top: -4px; }
+    }
+</style>
+</head>
+<body>
+<div class="animated fadeIn modern-invoice-ui">
+<!-- Action Bar -->
+<div class="d-print-none">
+    <button type="button" class="print-btn-pill" onclick="window.print()">Print Invoice</button>
+    <div class="clearfix"></div>
+</div>
+  
+<div id="demo">
+    <!-- Main Wrapper Table (Handles Header/Footer repeating) -->
+    <table id="print-table" width="100%" style="border-collapse: collapse; border: none;">
+        
+        <!-- REPEATING HEADER -->
+        <thead class="print-header">
+            <tr>
+                <td style="padding: 0; border: none; padding-bottom: 10px;">
+                    <!-- Header Image Asset -->
+                    <img src="final_bill_img.png" width="100%" style="display: block; border-radius: 8px; border: 1px solid #eee;">
+                    
+                    <!-- Top Pill: Date & Invoice No -->
+                    <div class="ui-panel top-pill">
+                        <div class="top-pill-text"><span class="lbl-gray" style="margin-right: 8px;">DATE:</span>15/04/2026</div>
+                        <div class="top-pill-text"><span class="lbl-gray" style="margin-right: 8px;">INVOICE No:</span>1260450067</div>
+                    </div>
+
+                </td>
+            </tr>
+        </thead>
+
+        <!-- MAIN BODY -->
+        <tbody class="print-body">
+            <tr>
+                <td style="padding: 0; border: none;">
+                    <!-- Compact Bill To + Shipment Details -->
+                    <div class="info-grid">
+                        <div class="ui-panel info-card">
+                            <div class="info-title">Bill To</div>
+                            <div class="bill-to-lines">
+                                <span class="val-dark">CYRILLUS SAS</span>
+                                <span class="val-dark">11 RUE DIEU</span>
+                                <span class="val-dark">75010 PARIS FRANCE</span>
+                            </div>
+                        </div>
+                        <div class="ui-panel info-card">
+                            <div class="info-title">Shipment Details</div>
+                            <div class="shipment-details">
+                                <div class="shipment-pair"><div class="lbl-gray">N/REF</div><div class="val-dark">1265005101</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">COLIS</div><div class="val-dark">77</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">V/REF</div><div class="val-dark">32031</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">PIECES</div><div class="val-dark">1079</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">H.B/L</div><div class="val-dark">WWGC-KHI-173950</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">POIDS</div><div class="val-dark">585.96</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">DATE</div><div class="val-dark">03/01/2026</div></div>
+                                <div class="shipment-pair"><div class="lbl-gray">VOLUMN/WT</div><div class="val-dark">585.96</div></div>
+                                <div class="shipment-pair" style="grid-column: 1 / -1;"><div class="lbl-gray">CARRIER</div><div class="val-dark">MSC-MSC SUSANNA - XA552A</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Items & Totals Table Card -->
+                    <div class="ui-panel table-card">
+                        <table class="ui-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 55%; font-weight: 800; color: #111827;">Service / Designation</th>
+                                    <th style="font-weight: 800; color: #111827;">EURO</th>
+                                    <th style="font-weight: 800; color: #111827;">Taxable</th>
+                                    <th style="font-weight: 800; color: #111827;">Non Taxable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-left">
+                                        <div class="desc-primary">OCEAN FREIGHT : $52</div>
+                                    </td>
+                                    <td class="text-right val-dark">46.57</td>
+                                    <td class="text-right val-dark">0.00</td>
+                                    <td class="text-right val-dark">46.57</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">
+                                        <div class="desc-primary">T.H.C .</div>
+                                    </td>
+                                    <td class="text-right val-dark">380.00</td>
+                                    <td class="text-right val-dark">0.00</td>
+                                    <td class="text-right val-dark">380.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">
+                                        <div class="desc-primary">SURCHARGE FEES</div>
+                                    </td>
+                                    <td class="text-right val-dark">240.00</td>
+                                    <td class="text-right val-dark">0.00</td>
+                                    <td class="text-right val-dark">240.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">
+                                        <div class="desc-primary">INTERVENTION DOUANE</div>
+                                    </td>
+                                    <td class="text-right val-dark">110.00</td>
+                                    <td class="text-right val-dark">0.00</td>
+                                    <td class="text-right val-dark">110.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">
+                                        <div class="desc-primary">HS CODE</div>
+                                    </td>
+                                    <td class="text-right val-dark">10.00</td>
+                                    <td class="text-right val-dark">0.00</td>
+                                    <td class="text-right val-dark">10.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left">
+                                        <div class="desc-primary">TRANSPORT and LIVRAISON</div>
+                                    </td>
+                                    <td class="text-right val-dark">234.00</td>
+                                    <td class="text-right val-dark">0.00</td>
+                                    <td class="text-right val-dark">234.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-left" style="border-bottom: none;">
+                                        <div class="desc-primary">ADMIN FEES</div>
+                                        
+                                        <!-- Massive block of reference numbers styled cleanly -->
+                                        <div class="order-block">
+                                            <div class="desc-sub" style="font-weight: 400; color: #111827;">ORDERNO : 32031,32032,</div>
+                                            <div class="desc-sub" style="font-weight: 400; color: #111827;">ORDERNO : 32828,32827,</div>
+                                            <div class="desc-sub" style="font-weight: 400; color: #111827;">CONTAINER NO : MSCU5188279/CO-LCL</div>
+                                            <div class="desc-sub" style="font-weight: 400; color: #111827;">Livraison sous douane le 17/03 à 10H00</div>
+                                            <div class="desc-sub" style="font-weight: 400; color: #111827;">Attn : Amelia</div>
+                                            <div class="desc-sub" style="font-weight: 400; color: #111827;">1265005101, 1265005102,</div>
+                                        </div>
+                                    </td>
+                                    <td class="text-right val-dark" style="border-bottom: none;">155.00</td>
+                                    <td class="text-right val-dark" style="border-bottom: none;">0.00</td>
+                                    <td class="text-right val-dark" style="border-bottom: none;">155.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Totals Container -->
+                        <div class="totals-container">
+                            <div class="totals-note">
+                                <div style="background-color: #FFFBCC; padding: 8px 12px; border-radius: 8px;">
+                                    <span class="lbl-gray" style="font-weight: bold; font-size: 1.2em; color: #111827;">DATE ECHEANCE :</span>
+                                    <span style="font-weight: bold; font-size: 1.3em;">14/05/2026</span>
+                                </div>
+                            </div>
+                            <div class="totals-box">
+                                <div class="total-row">
+                                    <span class="lbl-gray" style="font-weight: 800; color: #111827;">SOUS-TOTAL H.T.</span>
+                                    <span>1175.57</span>
+                                </div>
+                                <div class="total-row tax-split">
+                                    <span>Total Taxable</span>
+                                    <span>0.00</span>
+                                </div>
+                                <div class="total-row tax-split">
+                                    <span>Total Non Taxable</span>
+                                    <span>1175.57</span>
+                                </div>
+                                <!-- Grand Total -->
+                                <div class="total-row grand">
+                                    <span>TOTAL T.C.C</span>
+                                    <span>1175.57</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </td>
+            </tr>
+        </tbody>
+
+        <!-- REPEATING FOOTER -->
+        <tfoot class="print-footer">
+            <tr>
+                <td style="padding: 0; border: none; padding-top: 10px;">
+                    <div class="ui-panel footer-card">
+                        <div style="font-size: 11px;">
+                            <strong>TOUT REGLEMENT POSTERIEUR A L'ECHEANCE SERA ASSUJETTI A UNE PENALITE DE 1.3% PAR MOIS</strong><br>
+                            INDEMNITE FORFAITAIRE DE 40€ FRAIS DE RECOUVREMENT EN CAS DE RETARD DE PAIEMENT;<br>
+                            TVA INTRACOMMUNAUTAIRE : FR 56 399 308 113 CODE APE : 5229 B<br>
+                            S.A.S. AU CAPITAL DE EUROS 60,000 - R.C. 399.308.113<br>
+                            MERCI ADRESSER VOS REGLEMENTS A NOTRE SITE ADMINISTRATIF ET COMPTABLE : MP-CARGO France - BP 39 - 60260 LAMORLAYE.<br><br>
+                        </div>
+                        
+                        <table width="100%" style="font-size: 10px; color: #111827; font-weight: 600;">
+                            <tr>
+                                <td width="30%"><strong>Réglements par virement</strong></td>
+                                <td>CIC Agence CREIL SUD OISE ENTREPRISES</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Compte en EUR</strong></td>
+                                <td>30027 17763 00020049201 21 / IBAN FR 76 3002 7177 6300 0200 4920 121<br>Adresse SWIFT : CMCIFRPP</td>
+                            </tr>
+                            <tr>
+                                <td style="padding-top: 5px;"><strong>Compte en USD</strong></td>
+                                <td style="padding-top: 5px;">30027 17763 00020049203 15 / IBAN FR76 3002 7177 6300 0200 4920 315<br>Adresse SWIFT : CMCIFRPP</td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+
+    </table>
+</div>
+</div>
+</body>
+</html>
