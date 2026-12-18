@@ -12,6 +12,7 @@ import {
   Package,
   RotateCcw,
 } from "lucide-react";
+import PoweredByNeev from "@/components/PoweredByNeev";
 import type { FilterOptions } from "@/lib/fetchFilterOptions";
 import { MONTH_SHORT, getCurrentFYEnd } from "@/lib/dateRange";
 
@@ -59,6 +60,8 @@ export default function Sidebar({ filterOptions }: SidebarProps) {
 
   return (
     <aside className="flex h-full w-64 flex-col overflow-y-auto bg-zinc-950 text-zinc-300">
+      <PoweredByNeev />
+
       {/* Logo */}
       <div className="flex items-center justify-center border-b border-zinc-800 p-6">
         <div className="flex size-10 items-center justify-center rounded-full border-2 border-red-600 text-sm font-bold text-red-600">
